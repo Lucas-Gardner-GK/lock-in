@@ -1,4 +1,4 @@
-const V = 'lockin-v3';
+const V = 'lockin-v4';
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(V).then(c => c.addAll(['./', 'manifest.webmanifest', 'icon-192.png'])).catch(() => {}));

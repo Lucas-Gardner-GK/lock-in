@@ -41,7 +41,14 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:14px 20px 0}
 .bar{display:flex;align-items:center;justify-content:space-between}
-.mark{font-weight:800;font-size:21px;letter-spacing:-.02em}
+.mark{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;letter-spacing:-.02em}
+.mini{width:30px;height:30px;display:block;overflow:visible}
+.mt{fill:none;stroke:var(--dial-off);stroke-width:2.6}
+.ma{fill:none;stroke:var(--brass);stroke-width:2.6;stroke-linecap:round}
+.ms{fill:none;stroke:var(--text);stroke-width:2.3;stroke-linecap:round;transition:stroke .35s}
+.mb{fill:var(--text);transform-box:fill-box;transform-origin:50% 100%;transition:fill .35s}
+.mini.locked .ms{stroke:var(--brass)}
+.mini.locked .mb{fill:var(--brass)}
 .purse{display:flex;align-items:center;gap:7px;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;padding:6px 12px 6px 9px;border-radius:99px;background:var(--surface);border:1px solid var(--line)}
 .coin{width:14px;height:14px;border-radius:50%;background:var(--brass);box-shadow:inset 0 0 0 2.5px var(--brass),inset 0 0 0 4px var(--brass-soft);flex:none}
 .strip{display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px -8px 0;padding:0 4px 10px;scrollbar-width:none;border-bottom:1px solid var(--line)}
@@ -64,19 +71,20 @@ h1{font-size:25px;font-weight:800;letter-spacing:-.025em;margin:0;line-height:1.
 .alert{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;margin-bottom:12px;font-size:14.5px;font-weight:500;background:var(--red-soft);color:var(--red);border:1px solid var(--red)}
 .alert.info{background:var(--brass-soft);color:var(--text);border-color:var(--brass)}
 
-.hero{display:grid;grid-template-columns:132px 1fr;gap:18px;align-items:center;margin:20px 0 22px}
-.dial{width:132px;height:132px;display:block}
+.hero{display:grid;grid-template-columns:148px 1fr;gap:18px;align-items:center;margin:18px 0 22px}
+.dial{width:148px;height:148px;display:block;overflow:visible}
 .seg{fill:none;stroke-width:9;stroke:var(--dial-off);transition:stroke .3s}
 .seg.core{stroke:var(--dial-core)}
 .seg.on{stroke:var(--brass)}
 .seg.miss{stroke:var(--red)}
-.shackle{fill:none;stroke:var(--text);stroke-width:5;stroke-linecap:round;transition:transform .6s cubic-bezier(.3,1.6,.5,1),stroke .3s}
-.lbody{fill:var(--text);transition:fill .3s}
-.hole{fill:var(--bg)}
+.shackle{fill:none;stroke:var(--text);stroke-width:5.5;stroke-linecap:round;transition:stroke .35s}
+.lbody{fill:var(--text);transition:fill .35s;transform-box:fill-box;transform-origin:50% 100%}
+.hole{fill:var(--bg);transform-box:fill-box;transform-origin:50% 40%}
 .dial.locked .shackle{stroke:var(--brass)}
 .dial.locked .lbody{fill:var(--brass)}
-.dial.snap{animation:snap .5s ease-out}
-@keyframes snap{0%{transform:scale(1)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
+.dial.locked .hole{transform:rotate(90deg)}
+.wave{fill:none;stroke:var(--brass);stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+.spark{stroke:var(--brass);stroke-width:3;stroke-linecap:round;opacity:0}
 .hero h2{font-size:20px;font-weight:700;margin:0;letter-spacing:-.015em}
 .hero p{margin:4px 0 0;font-size:15px;color:var(--muted)}
 .hero .today{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;margin-top:10px}
@@ -101,15 +109,36 @@ h3.grp{font-size:14px;font-weight:600;color:var(--muted);margin:22px 0 2px}
 .su{font-size:13.5px;color:var(--muted);display:block;margin-top:1px}
 .lk{width:11px;height:11px;margin-right:6px;color:var(--brass);vertical-align:-1px}
 .c{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;color:var(--brass);white-space:nowrap}
-.ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--dial-core);display:grid;place-items:center}
-.done .ck{background:var(--brass);border-color:var(--brass)}
-.done .ck::after{content:"";width:10px;height:5px;border:2.5px solid var(--brass-ink);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
-.row.done .ti{color:var(--muted)}
-.miss .ck{border-color:var(--red)}
-.miss .ck::after{content:"";width:10px;height:2.5px;background:var(--red);border-radius:2px}
+.ck{position:relative;width:26px;height:26px;display:block}
+.ck svg{width:26px;height:26px;display:block;overflow:visible}
+.ck .o{fill:none;stroke:var(--dial-core);stroke-width:2;transition:stroke .2s}
+.ck .f{fill:var(--brass);transform:scale(0);transform-box:fill-box;transform-origin:center}
+.ck .m{fill:none;stroke:var(--brass-ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.ck .w{fill:none;stroke:var(--brass);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.done .ck .o{stroke:var(--brass)}
+.done .ck .f{transform:scale(1)}
+.done .ck .m{stroke-dashoffset:0}
+.just .ck .f{animation:ckpop .48s var(--d,0s) cubic-bezier(.34,1.56,.64,1) both}
+.just .ck .m{animation:ckdraw .32s calc(var(--d,0s) + .17s) cubic-bezier(.22,1,.36,1) both}
+.just .ck .w{animation:ckwave .62s var(--d,0s) ease-out both}
+@keyframes ckpop{from{transform:scale(.1)}to{transform:scale(1)}}
+@keyframes ckdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ckwave{from{opacity:.75;transform:scale(1)}to{opacity:0;transform:scale(2)}}
+.miss .ck .o{stroke:var(--red)}
+.miss .ck::after{content:"";position:absolute;left:8px;top:11.75px;width:10px;height:2.5px;background:var(--red);border-radius:2px}
+.dim .ck .o{stroke:var(--dial-off);stroke-dasharray:3 3}
 .miss .c{color:var(--red)}
-.dim .ck{border-style:dashed;border-color:var(--dial-off)}
 .dim .c{color:var(--muted)}
+.tx{background:no-repeat 0 62%/0% .5em;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6.4C12 4.7 24 7.3 38 5.7S63 4.2 77 6.2 93 5.3 99 4.5' fill='none' stroke='%23946409' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:color .35s}
+.done .tx{background-size:100% .5em}
+.just .tx{animation:scratch .5s calc(var(--d,0s) + .1s) cubic-bezier(.65,0,.35,1) both}
+@keyframes scratch{from{background-size:0% .5em}to{background-size:100% .5em}}
+.fly{position:fixed;z-index:60;font-weight:800;font-size:15px;color:var(--brass-ink);background:var(--brass);padding:4px 10px;border-radius:99px;pointer-events:none;font-variant-numeric:tabular-nums;box-shadow:0 6px 18px rgba(0,0,0,.28);will-change:transform}
+.purse{transition:color .3s}
+.purse.hurt{color:var(--red)}
+.coin{display:inline-block}
+.peek .scrim{background:rgba(5,9,16,.22)}
+.peek .sheet{max-height:56vh;overflow-y:auto}
 .quick{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 16px;border-radius:14px;background:var(--raise);border:1px solid var(--line);margin-bottom:10px;font-weight:600;font-size:15.5px}
 .quick b{color:var(--brass);font-variant-numeric:tabular-nums}
 .qrow{display:grid;grid-template-columns:1fr auto 26px;gap:10px;align-items:center;width:100%;padding:12px 0;border-bottom:1px solid var(--line);min-height:54px}
@@ -119,7 +148,7 @@ h3.grp{font-size:14px;font-weight:600;color:var(--muted);margin:22px 0 2px}
 .lvl{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .lvl .ti{font-size:16.5px}
 .lvl.now .ti{color:var(--brass)}
-.lvl.next .ck,.lvl.now .ck{border-color:var(--brass)}
+.lvl.next .ck .o,.lvl.now .ck .o{stroke:var(--brass)}
 .note{margin:26px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.5}
 
 .lead{color:var(--muted);margin:6px 0 18px;font-size:15px}
@@ -172,13 +201,14 @@ nav button[aria-current="page"]{color:var(--brass)}
 .toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--text);color:var(--bg);font-weight:600;font-size:14.5px;padding:11px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;z-index:40;text-align:center;max-width:92vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .setup header .strip,.setup nav{display:none}
+@media (prefers-color-scheme:dark){.tx{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6.4C12 4.7 24 7.3 38 5.7S63 4.2 77 6.2 93 5.3 99 4.5' fill='none' stroke='%23E2B04E' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E")}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="bar"><span class="mark">Lock In</span><span class="purse" aria-label="Coins"><i class="coin"></i><span id="purse">0</span></span></div>
+    <div class="bar"><span class="mark"><span id="minislot"></span><span>Lock In</span></span><span class="purse" aria-label="Coins"><i class="coin"></i><span id="purse">0</span></span></div>
     <div class="strip" id="strip"></div>
   </header>
   <main id="view"></main>
@@ -413,14 +443,105 @@ function alerts(){
 }
 
 /* ---------- skjermbilder ---------- */
-let lastLift={k:null,v:16};
+/* ---------- bevegelse ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPRING='cubic-bezier(.34,1.56,.64,1)',OUT='cubic-bezier(.22,1,.36,1)',NS='http://www.w3.org/2000/svg';
+const ani=(el,kf,o)=>(!el||RM||!el.animate)?null:el.animate(kf,o);
+const CK='<span class="ck"><svg viewBox="0 0 26 26" aria-hidden="true"><circle class="w" cx="13" cy="13" r="12"/><circle class="o" cx="13" cy="13" r="12"/><circle class="f" cx="13" cy="13" r="13"/><path class="m" pathLength="1" d="M8 13.4l3.4 3.4L18.2 9.8"/></svg></span>';
+let fx=null,lastDial={k:null,lift:22,locked:false},shownBal=null,flying=0;
 function dial(T,k,locked){
-  const r=52,C=2*Math.PI*r,tot=T.reduce((a,t)=>a+t.c,0);let off=0,s='';
-  const core=T.filter(t=>t.core&&stat(k,t)!='off'),dc=core.filter(t=>stat(k,t)=='done').length;
-  const to=locked?0:+(4+12*(1-(core.length?dc/core.length:0))).toFixed(1),from=lastLift.k==k?lastLift.v:to;lastLift={k,v:to};
-  T.forEach(t=>{const len=t.c/tot*C,st=stat(k,t),cl=st=='done'?'on':(st=='miss'||st=='missed')?'miss':(t.core?'core':'');
-    s+=`<circle class="seg ${cl}" r="${r}" cx="66" cy="66" stroke-dasharray="${(len-4).toFixed(1)} ${(C-len+4).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`;off+=len});
-  return `<svg class="dial${locked?' locked':''}" id="dial" viewBox="0 0 132 132" role="img" aria-label="${locked?'Dagen er låst':'Dagen er åpen'}"><g transform="rotate(-90 66 66)">${s}</g><path class="shackle" data-to="${to}" style="transform:translateY(-${from}px)" d="M56 64v-8a10 10 0 0 1 20 0v8"/><rect class="lbody" x="49" y="64" width="34" height="27" rx="7"/><circle class="hole" cx="66" cy="77.5" r="3.2"/></svg>`;
+  const r=58,c=74,P=2*Math.PI*r,C=T.filter(t=>stat(k,t)!='off'),tot=C.reduce((a,t)=>a+t.c,0)||1;
+  const frac=C.filter(t=>stat(k,t)=='done').reduce((a,t)=>a+t.c,0)/tot;let off=0,s='';
+  C.forEach(t=>{const len=t.c/tot*P,st=stat(k,t),cl=st=='done'?'on':(st=='miss'||st=='missed')?'miss':(t.core?'core':'');
+    s+=`<circle class="seg ${cl}" data-id="${t.id}" data-len="${(len-5).toFixed(1)}" r="${r}" cx="${c}" cy="${c}" stroke-dasharray="${(len-5).toFixed(1)} ${(P-len+5).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`;off+=len});
+  const lift=locked?0:+(5+17*(1-frac)).toFixed(1);
+  return `<svg class="dial${locked?' locked':''}" id="dial" data-k="${k}" data-lift="${lift}" viewBox="0 0 148 148" role="img" aria-label="${locked?'Dagen er låst':'Dagen er åpen'}"><g transform="rotate(-90 ${c} ${c})">${s}</g><path class="shackle" style="transform:translateY(-${lift}px)" d="M63 72v-9a11 11 0 0 1 22 0v9"/><rect class="lbody" x="54" y="70" width="40" height="32" rx="9"/><g class="hole"><circle cx="74" cy="83.5" r="3.6"/><rect x="72.5" y="85" width="3" height="8.5" rx="1.5"/></g></svg>`;
+}
+let lastMini={k:null,frac:0,lift:6.5,locked:false};
+function miniLock(k){
+  const T=plan(parse(k)),C=T.filter(t=>stat(k,t)!='off'),tot=C.reduce((a,t)=>a+t.c,0)||1;
+  const frac=C.filter(t=>stat(k,t)=='done').reduce((a,t)=>a+t.c,0)/tot,started=S.start&&k>=S.start;
+  const locked=!!started&&!C.some(t=>t.core&&stat(k,t)!='done'),P=2*Math.PI*13,lift=locked?0:+(1.5+5*(1-frac)).toFixed(2);
+  return `<svg class="mini${locked?' locked':''}" id="mini" data-k="${k}" data-frac="${frac.toFixed(3)}" data-lift="${lift}" viewBox="0 0 32 32" aria-hidden="true"><circle class="mt" cx="16" cy="16" r="13"/><circle class="ma" cx="16" cy="16" r="13" transform="rotate(-90 16 16)" stroke-dasharray="${(frac*P).toFixed(2)} ${P.toFixed(2)}"/><path class="ms" style="transform:translateY(-${lift}px)" d="M12.6 15.2v-2.7a3.4 3.4 0 0 1 6.8 0v2.7"/><rect class="mb" x="10.6" y="14.6" width="10.8" height="9" rx="2.6"/></svg>`;
+}
+function playMini(delay){
+  const m=$('#mini');if(!m)return;
+  const k=m.dataset.k,frac=+m.dataset.frac,lift=+m.dataset.lift,locked=m.classList.contains('locked'),prev=lastMini,P=2*Math.PI*13;
+  lastMini={k,frac,lift,locked};
+  if(!fx||fx.k!==k||prev.k!==k)return;
+  ani(m.querySelector('.ma'),[{strokeDasharray:`${(prev.frac*P).toFixed(2)} ${P}`},{strokeDasharray:`${(frac*P).toFixed(2)} ${P}`}],{duration:620,delay,easing:OUT,fill:'backwards'});
+  const ms=m.querySelector('.ms');
+  if(locked&&!prev.locked){
+    ani(ms,[{transform:`translateY(-${prev.lift}px)`,easing:'cubic-bezier(.6,0,.9,.4)'},{transform:'translateY(1px)',offset:.42,easing:SPRING},{transform:'translateY(0px)'}],{duration:600,delay,fill:'backwards'});
+    ani(m,[{transform:'scale(1)'},{transform:'scale(1.3)',offset:.4},{transform:'scale(1)'}],{duration:620,delay:delay+200,easing:'ease-out'});
+  }else if(fx.gain>0){
+    ani(ms,[{transform:`translateY(-${prev.lift}px)`,easing:'cubic-bezier(.55,0,.85,.35)'},{transform:`translateY(-${Math.max(0,lift-3.5)}px)`,offset:.3,easing:SPRING},{transform:`translateY(-${lift}px)`}],{duration:760,delay,fill:'backwards'});
+    ani(m.querySelector('.mb'),[{transform:'scale(1)'},{transform:'scale(1.08,.9)',offset:.3},{transform:'scale(1)'}],{duration:540,delay,easing:'ease-out'});
+  }else if(prev.lift!==lift)ani(ms,[{transform:`translateY(-${prev.lift}px)`},{transform:`translateY(-${lift}px)`}],{duration:520,delay,easing:SPRING,fill:'backwards'});
+}
+function playDial(){
+  const d=$('#dial');if(!d)return;
+  const k=d.dataset.k,lift=+d.dataset.lift,locked=d.classList.contains('locked'),sh=d.querySelector('.shackle'),prev=lastDial;
+  lastDial={k,lift,locked};
+  if(!fx||fx.k!==k||prev.k!==k)return;
+  const delay=(fx.d||0)*1000,P=2*Math.PI*58;
+  if(fx.id&&fx.gain>0){const sg=d.querySelector(`.seg[data-id="${fx.id}"]`);if(sg){const L=+sg.dataset.len;
+    ani(sg,[{strokeDasharray:`0 ${P}`},{strokeDasharray:`${L} ${P-L}`}],{duration:560,delay,easing:OUT,fill:'backwards'});
+    ani(sg,[{strokeWidth:9},{strokeWidth:14},{strokeWidth:9}],{duration:560,delay,easing:'ease-out'})}}
+  if(locked&&!prev.locked){
+    const r=d.getBoundingClientRect(),hb=document.querySelector('header').getBoundingClientRect().bottom;
+    let dl=delay;if(r.top<hb||r.bottom>innerHeight){dl=delay+520;setTimeout(()=>window.scrollTo({top:0,behavior:RM?'auto':'smooth'}),delay)}
+    lockMoment(d,prev.lift,dl);if(fx)fx.extra=dl-delay;
+  }
+  else if(!locked&&prev.locked){ani(sh,[{transform:'translateY(0px)'},{transform:`translateY(-${lift}px)`}],{duration:650,delay,easing:SPRING,fill:'backwards'});ani(d.querySelector('.hole'),[{transform:'rotate(90deg)'},{transform:'rotate(0deg)'}],{duration:350,delay,easing:OUT,fill:'backwards'})}
+  else if(fx.gain>0){
+    const dip=Math.max(0,lift-11);
+    ani(sh,[{transform:`translateY(-${prev.lift}px)`,easing:'cubic-bezier(.55,0,.85,.35)'},{transform:`translateY(-${dip}px)`,offset:.3,easing:SPRING},{transform:`translateY(-${lift}px)`}],{duration:780,delay,fill:'backwards'});
+    ani(d.querySelector('.lbody'),[{transform:'scale(1)'},{transform:'scale(1.05,.94)',offset:.3},{transform:'scale(1)'}],{duration:560,delay,easing:'ease-out'});
+  }else if(prev.lift!==lift)ani(sh,[{transform:`translateY(-${prev.lift}px)`},{transform:`translateY(-${lift}px)`}],{duration:520,delay,easing:SPRING,fill:'backwards'});
+}
+function lockMoment(d,from,delay){
+  if(!RM){d.classList.remove('locked');setTimeout(()=>d.classList.add('locked'),delay+250)}
+  const sh=d.querySelector('.shackle'),b=d.querySelector('.lbody'),ho=d.querySelector('.hole');
+  ani(sh,[{transform:`translateY(-${from}px)`,easing:'cubic-bezier(.6,0,.9,.4)'},{transform:'translateY(3px)',offset:.42,easing:SPRING},{transform:'translateY(0px)'}],{duration:620,delay,fill:'backwards'});
+  ani(b,[{transform:'scale(1)'},{transform:'scale(1)',offset:.38},{transform:'scale(1.1,.88)',offset:.5},{transform:'scale(.96,1.05)',offset:.7},{transform:'scale(1)'}],{duration:640,delay,easing:'ease-out'});
+  ani(ho,[{transform:'rotate(0deg)'},{transform:'rotate(90deg)'}],{duration:460,delay:delay+330,easing:SPRING,fill:'backwards'});
+  [...d.querySelectorAll('.seg')].forEach((s,i)=>ani(s,[{strokeWidth:9},{strokeWidth:14},{strokeWidth:9}],{duration:440,delay:delay+260+i*38,easing:'ease-out'}));
+  if(RM)return;
+  const g=document.createElementNS(NS,'g');d.appendChild(g);
+  const w=document.createElementNS(NS,'circle');w.setAttribute('class','wave');w.setAttribute('cx',74);w.setAttribute('cy',74);w.setAttribute('r',58);g.appendChild(w);
+  ani(w,[{transform:'scale(.92)',opacity:.9},{transform:'scale(1.28)',opacity:0}],{duration:900,delay:delay+250,easing:OUT,fill:'forwards'});
+  for(let i=0;i<14;i++){const a=i/14*Math.PI*2+.2,l=document.createElementNS(NS,'line'),cs=Math.cos(a),sn=Math.sin(a);
+    l.setAttribute('class','spark');l.setAttribute('x1',74+cs*66);l.setAttribute('y1',74+sn*66);l.setAttribute('x2',74+cs*72);l.setAttribute('y2',74+sn*72);g.appendChild(l);
+    ani(l,[{transform:'translate(0px,0px)',opacity:1},{transform:`translate(${(cs*20).toFixed(1)}px,${(sn*20).toFixed(1)}px)`,opacity:0}],{duration:700,delay:delay+270+(i%2)*40,easing:OUT,fill:'forwards'})}
+  ani(d,[{transform:'scale(1)'},{transform:'scale(1.06)',offset:.35},{transform:'scale(1)'}],{duration:700,delay:delay+240,easing:'ease-out'});
+  const h2=document.querySelector('.hero h2');ani(h2,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:480,delay:delay+380,easing:OUT,fill:'backwards'});
+  setTimeout(()=>g.remove(),delay+1400);
+}
+function countTo(mode){
+  const pe=$('#purse'),to=ledger().bal,from=shownBal==null?to:shownBal;shownBal=to;
+  if(RM||from==to){pe.textContent=to;return}
+  const t0=performance.now(),dur=560,step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);pe.textContent=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+  const pu=$('.purse');
+  if(to>from){ani(pu,[{transform:'scale(1)'},{transform:'scale(1.16)',offset:.3},{transform:'scale(1)'}],{duration:520,easing:'ease-out'});ani($('.coin'),[{transform:'rotateY(0deg)'},{transform:'rotateY(360deg)'}],{duration:700,easing:OUT})}
+  else if(mode!='quiet'){ani(pu,[{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(-3px)'},{transform:'translateX(0)'}],{duration:420});pu.classList.add('hurt');setTimeout(()=>pu.classList.remove('hurt'),800)}
+}
+function flyCoins(src,n){
+  const pu=$('.purse');
+  if(RM||!src||!pu||!src.getClientRects().length){countTo();return}
+  const a=src.getBoundingClientRect(),b=pu.getBoundingClientRect(),el=document.createElement('div');
+  el.className='fly';el.textContent='+'+n;el.style.left=(a.left+a.width/2)+'px';el.style.top=(a.top+a.height/2)+'px';document.body.appendChild(el);
+  const dx=b.left+20-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);flying++;
+  const an=el.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:'translate(-50%,-50%) translate(-6px,-30px) scale(1.12)',opacity:1,offset:.28},{transform:`translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.5)`,opacity:.85}],{duration:880,easing:'cubic-bezier(.45,0,.2,1)'});
+  an.onfinish=an.oncancel=()=>{el.remove();flying--;countTo()};
+}
+function playFx(){
+  if(!fx)return;const f=fx;fx=null;
+  setTimeout(()=>{
+    if(f.gain>0)flyCoins(f.src&&f.src.isConnected?f.src:document.querySelector(`#view [data-task="${f.id}"] .ck`)||document.querySelector(`#view [data-task="${f.id}"] .c`),f.gain);
+    else countTo(f.undo?'quiet':'');
+    if(f.lockNow)setTimeout(()=>toast('Dagen er låst. 20 coins ekstra.'),500+(f.extra||0));
+  },(f.d||0)*1000+(f.gain>0?240:0));
 }
 function vToday(L){
   const c=cfg(),d=sel,k=key(d),tk=key(today()),w=d.getDay(),T=plan(d),dn=S.done[k]||{},sh=S.shifts[k],D=L.days[k];
@@ -429,7 +550,8 @@ function vToday(L){
   const cls=s=>s=='done'?' done':(s=='miss'||s=='missed')?' miss':(s=='open'?'':' dim');
   const val=(t,s)=>{const x=dn[t.id];if(s=='done')return '+'+(t.c+(x.bonus||0));if(s=='miss'||s=='missed'){const p=pen(k,t,s);return p?'−'+p:'0'}return '+'+t.c};
   const sub=t=>{const x=dn[t.id];return x&&x.note?'«'+esc(x.note)+'»':esc(t.sub)};
-  const row=t=>{const s=stat(k,t);return `<button class="row${cls(s)}" data-task="${t.id}"><span class="t">${t.t==null?'Fleks':hm(t.t)}</span><span><span class="ti">${t.core?LOCK:''}${esc(t.title)}</span><span class="su">${sub(t)}</span></span><span class="c">${val(t,s)}</span><span class="ck"></span></button>`};
+  const jst=(t,s)=>fx&&fx.k==k&&fx.id==t.id&&s=='done'&&fx.gain>0?` just" style="--d:${fx.d||0}s`:'';
+  const row=t=>{const s=stat(k,t);return `<button class="row${cls(s)}${jst(t,s)}" data-task="${t.id}"><span class="t">${t.t==null?'Fleks':hm(t.t)}</span><span><span class="ti">${t.core?LOCK:''}<span class="tx">${esc(t.title)}</span></span><span class="su">${sub(t)}</span></span><span class="c">${val(t,s)}</span>${CK}</button>`};
   let head,body;
   if(!S.start||k>tk||k<S.start){head='Ikke startet ennå';body=S.start&&S.start>tk?'Første dag er '+long(parse(S.start))+'.':'Du kan krysse av når dagen kommer.'}
   else if(k==tk){head=locked?'Dagen er låst':'Dagen er åpen';body=locked?'Alle kjerneoppgaver er gjort. Du fikk 20 coins ekstra.':left+(left==1?' kjerneoppgave':' kjerneoppgaver')+' igjen før den låses.'}
@@ -440,7 +562,7 @@ function vToday(L){
   <section class="hero">${dial(T,k,locked)}<div><h2>${head}</h2><p>${body}</p><p class="today">${line}</p><p>Streak: ${L.streak} ${L.streak==1?'dag':'dager'}</p></div></section>`;
   if(k==tk&&openN)h+=`<button class="quick" data-act="review"><span>Kryss av raskt</span><b>${openN} åpne</b></button>`;
   if(k==tk&&S.start){const y=addDays(today(),-1),yk=key(y);if(yk>=S.start){const bt=plan(y).find(t=>t.grace);if(bt&&stat(yk,bt)=='open')h+=`<div class="ask"><p>Leste du 30 min i senga i går?</p><div><button class="btn sm" data-grace="yes">Ja, gi meg ${bt.c} coins</button><button class="btn sm ghost" data-grace="no">Nei</button></div></div>`}}
-  h+=`<button class="frog${cls(fs)}" data-task="${f.id}"><small>${fs=='done'?'Frosken er tatt.':(fs=='miss'||fs=='missed')?'Frosken ble ikke tatt.':'Frosken. Gjør denne før alt annet.'}</small><span class="ti">${esc(f.title)}</span><span class="su">${sub(f)}</span><span class="c">${val(f,fs)}</span></button>`;
+  h+=`<button class="frog${cls(fs)}${jst(f,fs)}" data-task="${f.id}"><small>${fs=='done'?'Frosken er tatt.':(fs=='miss'||fs=='missed')?'Frosken ble ikke tatt.':'Frosken. Gjør denne før alt annet.'}</small><span class="ti"><span class="tx">${esc(f.title)}</span></span><span class="su">${sub(f)}</span><span class="c">${val(f,fs)}</span></button>`;
   ['Morgen','Dag','Kveld'].forEach(gr=>{const l=T.filter(t=>t.g==gr&&!t.frog);if(l.length)h+=`<h3 class="grp">${gr}</h3>`+l.map(row).join('')});
   return h+`<p class="note">${fact(d)}</p>`;
 }
@@ -513,14 +635,14 @@ function render(){
   if(!UID)return;
   const t0=today(),tk=key(t0),L=ledger();
   if(!sel)sel=S.start&&S.start>tk?parse(S.start):t0;
-  $('#purse').textContent=L.bal;
+  if(!flying&&!fx){shownBal=L.bal;$('#purse').textContent=L.bal}
   let first=addDays(t0,-3);if(S.start&&key(first)<S.start)first=parse(S.start);if(!S.start)first=t0;
   let s='';for(let i=0;i<14;i++){const d=addDays(first,i),k=key(d),D=L.days[k];
     s+=`<button class="d${k==key(sel)?' sel':''}${k==tk?' now':''}${S.shifts[k]?' shift':''}${D&&D.locked?' lck':''}${D&&!D.locked&&k<tk?' bad':''}" data-day="${k}" aria-label="${long(d)}${S.shifts[k]?', vakt':''}"><span>${k==tk?'i dag':DS[d.getDay()]}</span><b>${d.getDate()}</b><i></i></button>`}
   $('#strip').innerHTML=s;
   $('#view').innerHTML={today:vToday,shifts:vShifts,rewards:vRewards,me:vMe}[tab](L);
-  const sk=document.querySelector('#dial .shackle');
-  if(sk)requestAnimationFrame(()=>requestAnimationFrame(()=>{sk.style.transform='translateY(-'+sk.dataset.to+'px)'}));
+  $('#minislot').innerHTML=miniLock(key(sel));
+  playMini((fx&&fx.d||0)*1000);playDial();playFx();
   $('#tabs').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" ${tab==t[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24">${t[2]}</svg>${t[1]}</button>`).join('');
 }
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)}
@@ -542,27 +664,29 @@ function openTask(id){
   }else h+=`<p class="said">Kan krysses av når dagen kommer.</p><button class="btn ghost" data-act="close">Lukk</button>`;
   $('#sheet').innerHTML=h;document.body.classList.add('open');
 }
-const closeSheet=()=>document.body.classList.remove('open');
+const closeSheet=()=>document.body.classList.remove('open','peek');
 function openReview(){
   const k=key(sel),T=plan(sel),L=T.filter(t=>stat(k,t)=='open');
   let h=`<h2>Kryss av raskt</h2><p class="su">Trykk på det du har gjort. Oppgaver som trenger tall eller notat, åpnes for seg.</p>`;
-  h+=L.length?L.map(t=>`<button class="qrow" data-quick="${t.id}"><span><span class="ti">${t.core?LOCK:''}${esc(t.title)}</span><span class="su">${t.t==null?'Fleks':hm(t.t)}${t.num||t.note?', trenger '+(t.num?'tall':'notat'):''}</span></span><span class="c">+${t.c}</span><span class="ck"></span></button>`).join(''):'<p class="said">Alt er krysset av.</p>';
+  h+=L.length?L.map(t=>`<button class="qrow" data-quick="${t.id}"><span><span class="ti">${t.core?LOCK:''}<span class="tx">${esc(t.title)}</span></span><span class="su">${t.t==null?'Fleks':hm(t.t)}${t.num||t.note?', trenger '+(t.num?'tall':'notat'):''}</span></span><span class="c">+${t.c}</span>${CK}</button>`).join(''):'<p class="said">Alt er krysset av.</p>';
   h+=`<button class="btn ghost" data-act="close">Ferdig</button>`;
-  $('#sheet').innerHTML=h;document.body.classList.add('open');
+  $('#sheet').innerHTML=h;window.scrollTo(0,0);document.body.classList.add('open','peek');$('#sheet').scrollTop=0;
 }
-function quick(id){
+function quick(id,btn){
   const k=key(sel),t=plan(sel).find(x=>x.id==id);
-  if(!t||stat(k,t)!='open'){openReview();return}
-  if(t.num||t.note){openTask(id);return}
+  if(!t||stat(k,t)!='open')return;
+  if(t.num||t.note){document.body.classList.remove('peek');openTask(id);return}
   const was=(ledger().days[k]||{}).locked;(S.done[k]=S.done[k]||{})[t.id]={at:Date.now()};save();
-  const isL=(ledger().days[k]||{}).locked;render();openReview();
-  if(isL&&!was){const dl=$('#dial');if(dl)dl.classList.add('snap');toast('Dagen er låst. 20 coins ekstra.')}else toast('Fullført. +'+t.c+' coins');
+  const isL=(ledger().days[k]||{}).locked;
+  btn.style.setProperty('--d','0s');btn.classList.add('done','just');btn.disabled=true;
+  fx={k,id:t.id,gain:t.c,d:0,lockNow:isL&&!was,src:btn.querySelector('.ck')};
+  render();
 }
 function openRanks(){
   const x=ledger().xp,i=LEVELS.reduce((a,l,j)=>x>=l[0]?j:a,0);
   let h=`<h2>Nivåer</h2><p class="su">Du har ${x} poeng. Poeng er coins du har tjent, før du bruker dem. De går aldri ned.</p>`;
   h+=LEVELS.map((l,j)=>{const nx=LEVELS[j+1],cl=j<i?' done':j==i?' now':j==i+1?' next':'';
-    return `<div class="lvl${cl}"><span class="ck"></span><span><span class="ti">${l[1]}</span><span class="su">${nx?l[0]+'–'+(nx[0]-1)+' poeng':l[0]+' poeng og mer'}${j==i?'. Her er du nå.':j==i+1?'. '+(l[0]-x)+' poeng igjen.':''}</span></span></div>`}).join('');
+    return `<div class="lvl${cl}">${CK}<span><span class="ti">${l[1]}</span><span class="su">${nx?l[0]+'–'+(nx[0]-1)+' poeng':l[0]+' poeng og mer'}${j==i?'. Her er du nå.':j==i+1?'. '+(l[0]-x)+' poeng igjen.':''}</span></span></div>`}).join('');
   h+=`<button class="btn ghost" data-act="close">Lukk</button>`;
   $('#sheet').innerHTML=h;document.body.classList.add('open');
 }
@@ -582,9 +706,10 @@ function finish(){
   if(nt)x.note=nt.slice(0,400);if(!t.note&&nt.length>=12)x.bonus=2;
   if(t.max!=null&&x.num>t.max)x.miss=1;
   const was=(ledger().days[k]||{}).locked;(S.done[k]=S.done[k]||{})[t.id]=x;save();
-  const isL=(ledger().days[k]||{}).locked;closeSheet();render();
-  if(isL&&!was){const dl=$('#dial');if(dl)dl.classList.add('snap');toast('Dagen er låst. 20 coins ekstra.')}
-  else toast(x.miss?'Over grensa. Du mistet '+Math.round(t.c/2)+' coins.':'Fullført. +'+(t.c+(x.bonus||0))+' coins');
+  const isL=(ledger().days[k]||{}).locked;
+  fx={k,id:t.id,gain:x.miss?0:t.c+(x.bonus||0),d:.3,lockNow:isL&&!x.miss&&!was};
+  closeSheet();render();
+  if(x.miss)toast('Over grensa. Du mistet '+Math.round(t.c/2)+' coins.');
 }
 document.addEventListener('click',e=>{
   if(e.target.id=='scrim'){closeSheet();return}
@@ -594,11 +719,11 @@ document.addEventListener('click',e=>{
   else if(D.task)openTask(D.task);
   else if(D.act=='ok')finish();
   else if(D.act=='close')closeSheet();
-  else if(D.act=='undo'){delete S.done[key(sel)][cur.id];save();closeSheet();render();toast('Angret')}
+  else if(D.act=='undo'){delete S.done[key(sel)][cur.id];save();fx={k:key(sel),id:cur.id,gain:0,d:.3,undo:1};closeSheet();render();toast('Angret')}
   else if(D.act=='push')pushOn();
   else if(D.act=='review')openReview();
   else if(D.act=='ranks')openRanks();
-  else if(D.quick)quick(D.quick);
+  else if(D.quick)quick(D.quick,b);
   else if(D.act=='link'){const id=idFrom($('#lk').value);if(!id){$('#lkerr').textContent='Fant ingen gyldig lenke.';return}try{localStorage.setItem(UIDK,id)}catch(_){}location.replace(location.pathname)}
   else if(D.act=='test')pushTest();
   else if(D.grace){const y=addDays(today(),-1),yk=key(y),bt=plan(y).find(t=>t.grace);(S.done[yk]=S.done[yk]||{})[bt.id]=D.grace=='yes'?{at:Date.now()}:{at:Date.now(),miss:1};save();render();toast(D.grace=='yes'?'Fullført. +'+bt.c+' coins':'Notert. Les i kveld.')}
