@@ -70,10 +70,10 @@ h1{font-size:25px;font-weight:800;letter-spacing:-.025em;margin:0;line-height:1.
 .seg.core{stroke:var(--dial-core)}
 .seg.on{stroke:var(--brass)}
 .seg.miss{stroke:var(--red)}
-.shackle{fill:none;stroke:var(--text);stroke-width:5;stroke-linecap:round;transform:translateY(-7px);transition:transform .4s cubic-bezier(.3,1.7,.5,1),stroke .3s}
+.shackle{fill:none;stroke:var(--text);stroke-width:5;stroke-linecap:round;transition:transform .6s cubic-bezier(.3,1.6,.5,1),stroke .3s}
 .lbody{fill:var(--text);transition:fill .3s}
 .hole{fill:var(--bg)}
-.dial.locked .shackle{transform:none;stroke:var(--brass)}
+.dial.locked .shackle{stroke:var(--brass)}
 .dial.locked .lbody{fill:var(--brass)}
 .dial.snap{animation:snap .5s ease-out}
 @keyframes snap{0%{transform:scale(1)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
@@ -110,6 +110,16 @@ h3.grp{font-size:14px;font-weight:600;color:var(--muted);margin:22px 0 2px}
 .miss .c{color:var(--red)}
 .dim .ck{border-style:dashed;border-color:var(--dial-off)}
 .dim .c{color:var(--muted)}
+.quick{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 16px;border-radius:14px;background:var(--raise);border:1px solid var(--line);margin-bottom:10px;font-weight:600;font-size:15.5px}
+.quick b{color:var(--brass);font-variant-numeric:tabular-nums}
+.qrow{display:grid;grid-template-columns:1fr auto 26px;gap:10px;align-items:center;width:100%;padding:12px 0;border-bottom:1px solid var(--line);min-height:54px}
+.qrow.done .ti{color:var(--muted)}
+.rank{display:block;width:100%;text-align:left}
+.rank .more{display:block;margin-top:8px;font-size:14px;font-weight:600;color:var(--brass)}
+.lvl{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.lvl .ti{font-size:16.5px}
+.lvl.now .ti{color:var(--brass)}
+.lvl.next .ck,.lvl.now .ck{border-color:var(--brass)}
 .note{margin:26px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.5}
 
 .lead{color:var(--muted);margin:6px 0 18px;font-size:15px}
@@ -211,7 +221,7 @@ const REWARDS=[
   ['out','Mat ute med kompiser','Du har tjent den',800,null],
   ['gear','Noe nytt til deg selv','Plagg eller utstyr, opptil 500 kr',1500,null]
 ];
-const LEVELS=[[0,'Rekrutt'],[500,'Disiplinert'],[1500,'Låst inn'],[4000,'Maskin'],[10000,'Urørlig']];
+const LEVELS=[[0,'Locked out'],[500,'Fokusert'],[1500,'Disiplinert'],[4000,'Locked in'],[10000,'Urørlig']];
 const FACTS=[
   'James Dyson bygde 5 127 prototyper på fem år før støvsugeren virket. Hva er ditt neste forsøk i dag?',
   'Harry Potter ble avvist av tolv forlag før ett sa ja. Et nei gjelder tilbudet, ikke deg.',
@@ -403,11 +413,14 @@ function alerts(){
 }
 
 /* ---------- skjermbilder ---------- */
+let lastLift={k:null,v:16};
 function dial(T,k,locked){
   const r=52,C=2*Math.PI*r,tot=T.reduce((a,t)=>a+t.c,0);let off=0,s='';
+  const core=T.filter(t=>t.core&&stat(k,t)!='off'),dc=core.filter(t=>stat(k,t)=='done').length;
+  const to=locked?0:+(4+12*(1-(core.length?dc/core.length:0))).toFixed(1),from=lastLift.k==k?lastLift.v:to;lastLift={k,v:to};
   T.forEach(t=>{const len=t.c/tot*C,st=stat(k,t),cl=st=='done'?'on':(st=='miss'||st=='missed')?'miss':(t.core?'core':'');
     s+=`<circle class="seg ${cl}" r="${r}" cx="66" cy="66" stroke-dasharray="${(len-4).toFixed(1)} ${(C-len+4).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`;off+=len});
-  return `<svg class="dial${locked?' locked':''}" id="dial" viewBox="0 0 132 132" role="img" aria-label="${locked?'Dagen er låst':'Dagen er åpen'}"><g transform="rotate(-90 66 66)">${s}</g><path class="shackle" d="M56 64v-8a10 10 0 0 1 20 0v8"/><rect class="lbody" x="49" y="64" width="34" height="27" rx="7"/><circle class="hole" cx="66" cy="77.5" r="3.2"/></svg>`;
+  return `<svg class="dial${locked?' locked':''}" id="dial" viewBox="0 0 132 132" role="img" aria-label="${locked?'Dagen er låst':'Dagen er åpen'}"><g transform="rotate(-90 66 66)">${s}</g><path class="shackle" data-to="${to}" style="transform:translateY(-${from}px)" d="M56 64v-8a10 10 0 0 1 20 0v8"/><rect class="lbody" x="49" y="64" width="34" height="27" rx="7"/><circle class="hole" cx="66" cy="77.5" r="3.2"/></svg>`;
 }
 function vToday(L){
   const c=cfg(),d=sel,k=key(d),tk=key(today()),w=d.getDay(),T=plan(d),dn=S.done[k]||{},sh=S.shifts[k],D=L.days[k];
@@ -422,9 +435,10 @@ function vToday(L){
   else if(k==tk){head=locked?'Dagen er låst':'Dagen er åpen';body=locked?'Alle kjerneoppgaver er gjort. Du fikk 20 coins ekstra.':left+(left==1?' kjerneoppgave':' kjerneoppgaver')+' igjen før den låses.'}
   else{head=locked?'Dagen ble låst':'Dagen ble ikke låst';body=D&&D.pn?'Du mistet '+D.pn+' coins.':'Ingen coins tapt.'}
   const line=D?D.gain+' av '+tot+' coins'+(D.mult>1?', streak gir '+Math.round((D.mult-1)*100)+' % ekstra':''):tot+' coins mulig';
-  const f=T.find(t=>t.frog),fs=stat(k,f);
+  const f=T.find(t=>t.frog),fs=stat(k,f),openN=T.filter(t=>stat(k,t)=='open').length;
   let h=alerts()+`<h1>${cap(long(d))}</h1><p class="sum">${esc(sum)}</p>
   <section class="hero">${dial(T,k,locked)}<div><h2>${head}</h2><p>${body}</p><p class="today">${line}</p><p>Streak: ${L.streak} ${L.streak==1?'dag':'dager'}</p></div></section>`;
+  if(k==tk&&openN)h+=`<button class="quick" data-act="review"><span>Kryss av raskt</span><b>${openN} åpne</b></button>`;
   if(k==tk&&S.start){const y=addDays(today(),-1),yk=key(y);if(yk>=S.start){const bt=plan(y).find(t=>t.grace);if(bt&&stat(yk,bt)=='open')h+=`<div class="ask"><p>Leste du 30 min i senga i går?</p><div><button class="btn sm" data-grace="yes">Ja, gi meg ${bt.c} coins</button><button class="btn sm ghost" data-grace="no">Nei</button></div></div>`}}
   h+=`<button class="frog${cls(fs)}" data-task="${f.id}"><small>${fs=='done'?'Frosken er tatt.':(fs=='miss'||fs=='missed')?'Frosken ble ikke tatt.':'Frosken. Gjør denne før alt annet.'}</small><span class="ti">${esc(f.title)}</span><span class="su">${sub(f)}</span><span class="c">${val(f,fs)}</span></button>`;
   ['Morgen','Dag','Kveld'].forEach(gr=>{const l=T.filter(t=>t.g==gr&&!t.frog);if(l.length)h+=`<h3 class="grp">${gr}</h3>`+l.map(row).join('')});
@@ -465,7 +479,7 @@ function vMe(L){
   else pushBox+=`<p class="su">Varsler er på.${st&&st.next?' Neste kommer '+clock(st.next)+'.':''}${st&&st.last_sent?' Sist sendt '+clock(st.last_sent)+'.':''}</p>${st&&st.failed>0?'<p class="bad-text">'+st.failed+' feilet siste døgn: '+esc(st.last_error||'')+'</p>':''}<button class="btn ghost" data-act="test">Send testvarsel</button>`;
   pushBox+='</div>';
   return alerts()+`<h1>Meg</h1><p class="lead">Nivået ditt går aldri ned. Det er beviset på det du har gjort.</p>
-  <div class="box"><h3>${l.name}</h3><div class="meter"><i style="width:${l.pct}%"></i></div><p class="su">${l.next?l.x+' av '+l.next+' poeng til «'+l.nextName+'»':'Høyeste nivå'}</p></div>
+  <button class="box rank" data-act="ranks"><h3>${l.name}</h3><div class="meter"><i style="width:${l.pct}%"></i></div><p class="su">${l.next?l.x+' av '+l.next+' poeng til «'+l.nextName+'»':'Høyeste nivå'}</p><span class="more">Se alle nivåer</span></button>
   ${c.callGoal?`<div class="box"><h3>Samtaler denne uka</h3><div class="meter"><i style="width:${Math.min(100,weekCalls()/c.callGoal*100)}%"></i></div><p class="su">${weekCalls()} av ${c.callGoal}. Tallet kommer fra ringeblokkene du krysser av.</p></div>`:''}
   ${c.goals.length?`<div class="box"><h3>${esc(c.goalBy)}</h3>${c.goals.map(g=>`<div class="item"><span class="ti">${esc(g.name)}</span><span class="su">Mål: ${g.target}</span><span class="step act"><button data-goal="${g.id}" data-by="-1" aria-label="Én færre">−</button><b>${S.goals[g.id]||0} av ${g.target}</b><button data-goal="${g.id}" data-by="1" aria-label="Én til">+</button></span></div>`).join('')}${c.goalNote?'<p class="su" style="margin-top:10px">'+esc(c.goalNote)+'</p>':''}</div>`:''}
   ${pushBox}
@@ -505,6 +519,8 @@ function render(){
     s+=`<button class="d${k==key(sel)?' sel':''}${k==tk?' now':''}${S.shifts[k]?' shift':''}${D&&D.locked?' lck':''}${D&&!D.locked&&k<tk?' bad':''}" data-day="${k}" aria-label="${long(d)}${S.shifts[k]?', vakt':''}"><span>${k==tk?'i dag':DS[d.getDay()]}</span><b>${d.getDate()}</b><i></i></button>`}
   $('#strip').innerHTML=s;
   $('#view').innerHTML={today:vToday,shifts:vShifts,rewards:vRewards,me:vMe}[tab](L);
+  const sk=document.querySelector('#dial .shackle');
+  if(sk)requestAnimationFrame(()=>requestAnimationFrame(()=>{sk.style.transform='translateY(-'+sk.dataset.to+'px)'}));
   $('#tabs').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" ${tab==t[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24">${t[2]}</svg>${t[1]}</button>`).join('');
 }
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)}
@@ -527,6 +543,36 @@ function openTask(id){
   $('#sheet').innerHTML=h;document.body.classList.add('open');
 }
 const closeSheet=()=>document.body.classList.remove('open');
+function openReview(){
+  const k=key(sel),T=plan(sel),L=T.filter(t=>stat(k,t)=='open');
+  let h=`<h2>Kryss av raskt</h2><p class="su">Trykk på det du har gjort. Oppgaver som trenger tall eller notat, åpnes for seg.</p>`;
+  h+=L.length?L.map(t=>`<button class="qrow" data-quick="${t.id}"><span><span class="ti">${t.core?LOCK:''}${esc(t.title)}</span><span class="su">${t.t==null?'Fleks':hm(t.t)}${t.num||t.note?', trenger '+(t.num?'tall':'notat'):''}</span></span><span class="c">+${t.c}</span><span class="ck"></span></button>`).join(''):'<p class="said">Alt er krysset av.</p>';
+  h+=`<button class="btn ghost" data-act="close">Ferdig</button>`;
+  $('#sheet').innerHTML=h;document.body.classList.add('open');
+}
+function quick(id){
+  const k=key(sel),t=plan(sel).find(x=>x.id==id);
+  if(!t||stat(k,t)!='open'){openReview();return}
+  if(t.num||t.note){openTask(id);return}
+  const was=(ledger().days[k]||{}).locked;(S.done[k]=S.done[k]||{})[t.id]={at:Date.now()};save();
+  const isL=(ledger().days[k]||{}).locked;render();openReview();
+  if(isL&&!was){const dl=$('#dial');if(dl)dl.classList.add('snap');toast('Dagen er låst. 20 coins ekstra.')}else toast('Fullført. +'+t.c+' coins');
+}
+function openRanks(){
+  const x=ledger().xp,i=LEVELS.reduce((a,l,j)=>x>=l[0]?j:a,0);
+  let h=`<h2>Nivåer</h2><p class="su">Du har ${x} poeng. Poeng er coins du har tjent, før du bruker dem. De går aldri ned.</p>`;
+  h+=LEVELS.map((l,j)=>{const nx=LEVELS[j+1],cl=j<i?' done':j==i?' now':j==i+1?' next':'';
+    return `<div class="lvl${cl}"><span class="ck"></span><span><span class="ti">${l[1]}</span><span class="su">${nx?l[0]+'–'+(nx[0]-1)+' poeng':l[0]+' poeng og mer'}${j==i?'. Her er du nå.':j==i+1?'. '+(l[0]-x)+' poeng igjen.':''}</span></span></div>`}).join('');
+  h+=`<button class="btn ghost" data-act="close">Lukk</button>`;
+  $('#sheet').innerHTML=h;document.body.classList.add('open');
+}
+function go(g){
+  if(!g||!UID||!ready)return;
+  if(g.day&&/^\d{4}-\d\d-\d\d$/.test(g.day))sel=parse(g.day);
+  tab='today';closeSheet();render();window.scrollTo(0,0);
+  if(g.kind=='lock')openReview();
+  else if(g.task&&plan(sel).some(t=>t.id==g.task))openTask(g.task);
+}
 function finish(){
   const t=cur,k=key(sel);
   if(stat(k,t)!='open'){closeSheet();render();toast('Fristen har gått ut');return}
@@ -550,6 +596,9 @@ document.addEventListener('click',e=>{
   else if(D.act=='close')closeSheet();
   else if(D.act=='undo'){delete S.done[key(sel)][cur.id];save();closeSheet();render();toast('Angret')}
   else if(D.act=='push')pushOn();
+  else if(D.act=='review')openReview();
+  else if(D.act=='ranks')openRanks();
+  else if(D.quick)quick(D.quick);
   else if(D.act=='link'){const id=idFrom($('#lk').value);if(!id){$('#lkerr').textContent='Fant ingen gyldig lenke.';return}try{localStorage.setItem(UIDK,id)}catch(_){}location.replace(location.pathname)}
   else if(D.act=='test')pushTest();
   else if(D.grace){const y=addDays(today(),-1),yk=key(y),bt=plan(y).find(t=>t.grace);(S.done[yk]=S.done[yk]||{})[bt.id]=D.grace=='yes'?{at:Date.now()}:{at:Date.now(),miss:1};save();render();toast(D.grace=='yes'?'Fullført. +'+bt.c+' coins':'Notert. Les i kveld.')}
@@ -580,7 +629,10 @@ async function boot(){
   }catch(e){$('#view').innerHTML='<div class="alert"><span>Appen får ikke lagret på denne telefonen: '+esc(e.message)+'</span></div>';return}
   render();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>{P.err='Varseltjenesten startet ikke: '+e.message;render()});
+  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)go(e.data.go)});
   await load();
+  const fromHash=()=>{const m=location.hash.match(/^#go=([a-z]*):([0-9-]*):([a-z0-9]*)$/);if(m){history.replaceState(null,'',location.pathname+location.search);go({kind:m[1],day:m[2],task:m[3]})}};
+  fromHash();addEventListener('hashchange',fromHash);
   pushInit().then(render);
 }
 boot();
