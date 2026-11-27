@@ -386,6 +386,7 @@ async function load(){
     const r=await api('get_state');
     if(!(dirty&&S.start)&&r.state&&r.state.v)S=r.state;
     norm();ready=true;syncErr='';syncedAt=new Date();
+    S.diag={v:5,rm:matchMedia('(prefers-reduced-motion: reduce)').matches,waapi:typeof document.body.animate=='function',alone:navigator.standalone===true,ua:navigator.userAgent.slice(0,160),at:Date.now()};dirty=true;
     if(!S.start){const sm=cfg().startMin,tk=key(today());S.start=sm&&sm>tk?sm:tk;S.startAt=S.start==tk?Date.now():null;sel=null;save()}
     else if(dirty)sync();
     else{persist();api('set_schedule',{p_rows:schedule()}).catch(e=>{syncErr=e.message;render()})}
